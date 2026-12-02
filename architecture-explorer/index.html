@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance AI — Interactive Architecture & Voice-Over Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">⚡</div>
+        <div>
+          <h1>Finance AI Explorer</h1>
+          <p class="subtitle">Interactive Animated Architecture • Voice-Over Teacher • Roman Urdu + English Vocab</p>
+        </div>
+      </div>
+
+      <div class="scenario-bar" role="tablist" aria-label="Architecture Scenarios">
+        <button class="scenario-btn active" data-scenario="overview" role="tab">🗺️ Full Tour</button>
+        <button class="scenario-btn" data-scenario="voice" role="tab">🎙️ Urdu Voice Note</button>
+        <button class="scenario-btn" data-scenario="sms" role="tab">📲 Android SMS Sync</button>
+        <button class="scenario-btn" data-scenario="group" role="tab">🍽️ Group Lunch Split</button>
+        <button class="scenario-btn" data-scenario="dashboard" role="tab">📊 Web & Mini App</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-lang-mode" class="ghost-btn" title="Switch between Bilingual and English-only cards">
+          🌐 Bilingual: ON
+        </button>
+        <button id="btn-vocab" class="ghost-btn" title="Learn exact English architecture terms">
+          📚 Vocab (18)
+        </button>
+        <button id="btn-mermaid" class="ghost-btn" title="View & copy Mermaid diagram code">
+          🧩 Mermaid Code
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left: File & Module Explorer -->
+      <aside class="sidebar" aria-label="Project Folder Explorer">
+        <div class="sidebar-header">
+          <h2>📁 Project Files</h2>
+          <span class="badge" id="file-count-badge">0 files</span>
+        </div>
+        <div class="search-box">
+          <input id="file-search" type="search" placeholder="Search file, module, or term..." autocomplete="off" />
+        </div>
+        <div id="file-tree" class="file-tree"></div>
+      </aside>
+
+      <!-- Center: Interactive Animated Diagram Canvas -->
+      <section class="canvas-stage" aria-label="Interactive Architecture Diagram">
+        <div class="canvas-toolbar">
+          <div class="canvas-status">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="scenario-title">Full Architecture Tour</span>
+          </div>
+          <div class="canvas-controls">
+            <button id="btn-zoom-out" class="icon-btn" title="Zoom Out">−</button>
+            <button id="btn-zoom-reset" class="icon-btn" title="Fit / Reset View">Reset</button>
+            <button id="btn-zoom-in" class="icon-btn" title="Zoom In">+</button>
+          </div>
+        </div>
+
+        <div class="svg-viewport" id="svg-viewport">
+          <svg id="arch-svg" viewBox="0 0 1380 820" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <linearGradient id="packet-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+
+            <g id="viewport-group">
+              <!-- Layer zone boxes -->
+              <g id="zones-layer"></g>
+              <!-- Edges / arrows -->
+              <g id="edges-layer"></g>
+              <!-- Animated moving data packet -->
+              <g id="packet-layer" style="display:none;">
+                <circle id="packet-halo" r="16" fill="rgba(56, 189, 248, 0.22)" />
+                <circle id="packet-dot" r="7" fill="url(#packet-grad)" filter="url(#glow)" stroke="#ffffff" stroke-width="2" />
+              </g>
+              <!-- Module nodes -->
+              <g id="nodes-layer"></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Bottom Voice-Over & Animation Player -->
+        <div class="player-dock">
+          <div class="player-controls-row">
+            <div class="playback-buttons">
+              <button id="btn-prev" class="ctrl-btn" title="Previous Step">⏮ Prev</button>
+              <button id="btn-play" class="play-btn" title="Play Animated Tour with Voice-Over">▶ Play Tour</button>
+              <button id="btn-next" class="ctrl-btn" title="Next Step">Next ⏭</button>
+              <button id="btn-restart" class="ctrl-btn" title="Restart Scenario">↺</button>
+            </div>
+
+            <div class="step-progress-wrap">
+              <div class="step-counter" id="step-counter">Step 1 / 8</div>
+              <div class="progress-track" id="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="voice-controls">
+              <button id="btn-voice-toggle" class="ghost-btn active" title="Toggle Voice-Over Narration">🔊 Voice: ON</button>
+              <select id="voice-select" class="voice-select" title="Select System Voice"></select>
+              <label class="speed-label" title="Voice-Over Speed">
+                <span id="speed-val">1.0x</span>
+                <input id="speed-range" type="range" min="0.75" max="1.5" step="0.05" value="1" />
+              </label>
+            </div>
+          </div>
+
+          <div class="narration-card">
+            <div class="narration-header">
+              <span class="step-badge" id="step-badge">STEP 1</span>
+              <h3 id="step-title">Loading...</h3>
+              <div class="vocab-pills" id="step-vocab"></div>
+            </div>
+            <p class="narration-en" id="narration-en"></p>
+            <p class="narration-ur" id="narration-ur"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Module & File Deep Inspector -->
+      <aside class="inspector" aria-label="Module and File Inspector">
+        <div class="inspector-header">
+          <span class="layer-pill" id="insp-layer">LAYER</span>
+          <h2 id="insp-title">Select a Node or File</h2>
+          <code class="path-chip" id="insp-path">src/index.ts</code>
+        </div>
+
+        <div class="inspector-body" id="inspector-body">
+          <div class="info-block">
+            <h4>🇬🇧 What It Does (English)</h4>
+            <p id="insp-what-en"></p>
+          </div>
+
+          <div class="info-block ur-block">
+            <h4>🇵🇰 Asaan Alfaaz Mein (Roman Urdu)</h4>
+            <p id="insp-what-ur"></p>
+          </div>
+
+          <div class="info-block">
+            <h4>💡 Why We Use It (Architecture Reason)</h4>
+            <p id="insp-why"></p>
+          </div>
+
+          <div class="info-block">
+            <h4>🔑 Key Exports & Vocabulary</h4>
+            <div id="insp-symbols" class="chip-list"></div>
+          </div>
+
+          <div class="info-block" id="insp-files-wrap">
+            <h4>📄 Files Inside This Module (Click to Inspect)</h4>
+            <div id="insp-module-files" class="module-files-list"></div>
+          </div>
+
+          <div class="info-block">
+            <h4>🔗 Connected Modules</h4>
+            <div id="insp-links" class="chip-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mermaid Code Modal -->
+  <div id="mermaid-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mermaid-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="mermaid-modal-title">🧩 Mermaid Flowchart Syntax</h3>
+        <button class="close-modal" data-close="mermaid-modal">✕</button>
+      </div>
+      <p class="modal-desc">Copy this Mermaid diagram code into GitHub, Notion, or mermaid.live to render a static diagram of the active scenario.</p>
+      <pre id="mermaid-code" class="code-block"></pre>
+      <div class="modal-footer">
+        <button id="btn-copy-mermaid" class="play-btn">📋 Copy Mermaid Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocabulary Glossary Modal -->
+  <div id="vocab-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="vocab-modal-title">📚 English Architecture Vocabulary (Beginner Guide)</h3>
+        <button class="close-modal" data-close="vocab-modal">✕</button>
+      </div>
+      <p class="modal-desc">Har real-world engineering term jo <code>finance-ai</code> mein use hua hai — exact English definition + Roman Urdu matlab.</p>
+      <div id="vocab-grid" class="vocab-grid"></div>
+    </div>
+  </div>
+
+  <script defer src="data/architectureData.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
+
