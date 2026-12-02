@@ -44,23 +44,31 @@
       <!-- Left: File & Module Explorer -->
       <aside class="sidebar" aria-label="Project Folder Explorer">
         <div class="sidebar-header">
-          <h2>📁 Project Files</h2>
+          <h2>📁 File System Tree</h2>
           <span class="badge" id="file-count-badge">0 files</span>
         </div>
         <div class="search-box">
-          <input id="file-search" type="search" placeholder="Search file, module, or term..." autocomplete="off" />
+          <input id="file-search" type="search" placeholder="Search folder, file, or term..." autocomplete="off" />
+          <div class="tree-actions-row">
+            <button id="btn-expand-all" class="mini-btn" title="Expand all folders">Expand All</button>
+            <button id="btn-collapse-all" class="mini-btn" title="Collapse all folders">Collapse All</button>
+          </div>
         </div>
         <div id="file-tree" class="file-tree"></div>
       </aside>
 
-      <!-- Center: Interactive Animated Diagram Canvas -->
+      <!-- Center: Interactive Animated Diagram & Folder Structure Canvas -->
       <section class="canvas-stage" aria-label="Interactive Architecture Diagram">
         <div class="canvas-toolbar">
           <div class="canvas-status">
             <span class="live-dot" id="live-dot"></span>
             <span id="scenario-title">Full Architecture Tour</span>
           </div>
-          <div class="canvas-controls">
+          <div class="view-switcher" role="tablist" aria-label="Center View Mode">
+            <button id="btn-view-diagram" class="view-tab active" role="tab">🗺️ Animated Diagram</button>
+            <button id="btn-view-tree" class="view-tab" role="tab">🌳 Folder Structure Tree</button>
+          </div>
+          <div class="canvas-controls" id="diagram-zoom-controls">
             <button id="btn-zoom-out" class="icon-btn" title="Zoom Out">−</button>
             <button id="btn-zoom-reset" class="icon-btn" title="Fit / Reset View">Reset</button>
             <button id="btn-zoom-in" class="icon-btn" title="Zoom In">+</button>
@@ -68,7 +76,7 @@
         </div>
 
         <div class="svg-viewport" id="svg-viewport">
-          <svg id="arch-svg" viewBox="0 0 1380 820" preserveAspectRatio="xMidYMid meet">
+          <svg id="arch-svg" viewBox="0 0 1380 730" preserveAspectRatio="xMidYMid meet">
             <defs>
               <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
                 <feGaussianBlur stdDeviation="5" result="blur" />
@@ -103,6 +111,21 @@
               <g id="nodes-layer"></g>
             </g>
           </svg>
+        </div>
+
+        <!-- Visual Folder Structure & File System Thread View -->
+        <div id="tree-stage" class="tree-stage hidden">
+          <div class="tree-stage-header">
+            <div>
+              <h3>🌳 Complete Project Folder Structure &amp; File-System Threads</h3>
+              <p>Har folder aur file ke aage us ka exact kaam (English + Roman Urdu) likha hai — kisi bhi folder ya file par click karke Inspector mein detail dekhein.</p>
+            </div>
+            <div class="tree-stage-actions">
+              <button id="btn-tree-expand" class="ctrl-btn">Expand All</button>
+              <button id="btn-tree-collapse" class="ctrl-btn">Collapse All</button>
+            </div>
+          </div>
+          <div id="visual-fs-tree" class="visual-fs-tree"></div>
         </div>
 
         <!-- Bottom Voice-Over & Animation Player -->

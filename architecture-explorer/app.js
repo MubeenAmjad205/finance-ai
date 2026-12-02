@@ -25,6 +25,7 @@
     dragStartX: 0,
     dragStartY: 0,
     autoTimer: null,
+    speakTimer: null,
     packetRaf: null,
     playToken: 0
   };
@@ -435,18 +436,22 @@
     const { root, totalFiles } = buildFileSystemTree();
     const filteredRoot = filterFolderNode(root, query);
 
-    el.fileTree.innerHTML = '';
-    el.visualFsTree.innerHTML = '';
+    if (el.fileTree) el.fileTree.innerHTML = '';
+    if (el.visualFsTree) el.visualFsTree.innerHTML = '';
 
     if (filteredRoot) {
-      renderSidebarBranch(filteredRoot, el.fileTree, query);
-      renderVisualBranch(filteredRoot, el.visualFsTree, query);
+      if (el.fileTree) renderSidebarBranch(filteredRoot, el.fileTree, query);
+      if (el.visualFsTree) renderVisualBranch(filteredRoot, el.visualFsTree, query);
     } else {
-      el.fileTree.innerHTML = '<p style="padding:10px;font-size:12px;color:#94a3b8;">No matching folders or files.</p>';
-      el.visualFsTree.innerHTML = '<p style="padding:12px;font-size:13px;color:#94a3b8;">No matching folders or files found.</p>';
+      if (el.fileTree) {
+        el.fileTree.innerHTML = '<p style="padding:10px;font-size:12px;color:#94a3b8;">No matching folders or files.</p>';
+      }
+      if (el.visualFsTree) {
+        el.visualFsTree.innerHTML = '<p style="padding:12px;font-size:13px;color:#94a3b8;">No matching folders or files found.</p>';
+      }
     }
 
-    el.fileCountBadge.textContent = `${totalFiles} files`;
+    if (el.fileCountBadge) el.fileCountBadge.textContent = `${totalFiles} files`;
   }
 
   function collectFilesInFolder(folderNode, list = []) {
@@ -712,6 +717,10 @@
       clearTimeout(state.autoTimer);
       state.autoTimer = null;
     }
+    if (state.speakTimer) {
+      clearTimeout(state.speakTimer);
+      state.speakTimer = null;
+    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -743,10 +752,11 @@
     const token = state.playToken;
     const text = `${step.title}. ${step.en}`;
     const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
     utter.rate = state.rate;
 
     const voices = window.speechSynthesis.getVoices();
-    const chosenName = el.voiceSelect.value;
+    const chosenName = el.voiceSelect ? el.voiceSelect.value : '';
     const preferredVoice =
       (chosenName && voices.find(v => v.name === chosenName)) ||
       voices.find(v => /Google US English/i.test(v.name)) ||
@@ -769,7 +779,16 @@
     const estimatedMs = Math.max(4500, Math.round((text.length / 11) * 1000 / state.rate) + 2500);
     state.autoTimer = setTimeout(finish, estimatedMs);
 
-    window.speechSynthesis.speak(utter);
+    // Small tick after cancel() prevents Chrome macOS TTS from dropping/muting audio
+    state.speakTimer = setTimeout(() => {
+      if (token !== state.playToken) return;
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch {
+        finish();
+      }
+    }, 45);
   }
 
   function startPlayback() {
@@ -792,14 +811,25 @@
     el.liveDot.classList.remove('playing');
   }
 
+  let voiceRetryCount = 0;
   function populateVoices() {
+    if (!el.voiceSelect) return;
     if (!('speechSynthesis' in window)) {
       el.voiceSelect.innerHTML = '<option value="">TTS Unsupported</option>';
       return;
     }
 
     const voices = window.speechSynthesis.getVoices();
-    if (!voices.length) return;
+    if (!voices.length) {
+      if (!el.voiceSelect.options.length) {
+        el.voiceSelect.innerHTML = '<option value="">Browser Default (en-US)</option>';
+      }
+      if (voiceRetryCount < 5) {
+        voiceRetryCount += 1;
+        setTimeout(populateVoices, 250 * voiceRetryCount);
+      }
+      return;
+    }
 
     const current = el.voiceSelect.value;
     let savedVoice = '';
@@ -994,12 +1024,12 @@
       renderFileTree(el.fileSearch.value);
     });
 
-    el.btnExpandAll.addEventListener('click', expandAllFolders);
-    el.btnCollapseAll.addEventListener('click', collapseAllFolders);
-    el.btnTreeExpand.addEventListener('click', expandAllFolders);
-    el.btnTreeCollapse.addEventListener('click', collapseAllFolders);
-    el.btnViewDiagram.addEventListener('click', () => switchCenterView('diagram'));
-    el.btnViewTree.addEventListener('click', () => switchCenterView('tree'));
+    el.btnExpandAll?.addEventListener('click', expandAllFolders);
+    el.btnCollapseAll?.addEventListener('click', collapseAllFolders);
+    el.btnTreeExpand?.addEventListener('click', expandAllFolders);
+    el.btnTreeCollapse?.addEventListener('click', collapseAllFolders);
+    el.btnViewDiagram?.addEventListener('click', () => switchCenterView('diagram'));
+    el.btnViewTree?.addEventListener('click', () => switchCenterView('tree'));
 
     // Modals
     el.btnMermaid.addEventListener('click', () => {
@@ -1093,7 +1123,11 @@
     });
 
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = populateVoices;
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
+      } else {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
     }
   }
 
